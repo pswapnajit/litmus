@@ -18,5 +18,11 @@ export const api = {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ quote, wallet, max }),
     }),
+  verify: (address: string, message: string, signature: string) =>
+    call<{ verified: boolean; seeker: boolean; mint: string | null }>('/v1/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address, message, signature }),
+    }),
   seeker: (wallet: string) => call<{ seeker: boolean; mint: string | null }>(`/v1/seeker/${wallet}`),
 }

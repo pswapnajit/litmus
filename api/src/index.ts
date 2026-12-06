@@ -1,6 +1,7 @@
 // Litmus API: holds the CoinGecko and RPC keys so the Android app ships with none.
 import { buildReport, type Lookalike } from "./checks.ts";
 import { GuardError, JUP, SOL, guardBuy, recheck } from "./guard.ts";
+import { fromBase64, verifySignIn } from "./siws.ts";
 
 export interface Env {
   COINGECKO_API_KEY: string;
@@ -189,7 +190,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
   if (req.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET,POST" } });
 
   if (url.pathname === "/" || url.pathname === "/v1") {
-    return json({ name: "Litmus API", endpoints: ["/v1/report/:mint", "/v1/search?q=", "/v1/quote?mint=&sol=", "POST /v1/swap", "/v1/seeker/:wallet", "POST /v1/rpc"], attribution: ATTRIBUTION });
+    return json({ name: "Litmus API", endpoints: ["/v1/report/:mint", "/v1/search?q=", "/v1/quote?mint=&sol=", "POST /v1/swap", "/v1/seeker/:wallet", "POST /v1/verify", "POST /v1/rpc"], attribution: ATTRIBUTION });
   }
 
   // Short edge cache for reads, to stay well inside the CoinGecko rate limit.
@@ -223,6 +224,19 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     const w = url.pathname.slice("/v1/seeker/".length);
     if (!ADDRESS.test(w)) throw new HttpError(400, "Bad wallet address");
     res = json(await seeker(env, w));
+  } else if (url.pathname === "/v1/verify" && req.method === "POST") {
+    // Sign In With Solana: the badge is only granted to a wallet that proved it holds the key.
+    const b: any = await req.json().catch(() => null);
+    const address = String(b?.address ?? "");
+    if (!ADDRESS.test(address)) throw new HttpError(400, "Bad wallet address");
+    let check;
+    try {
+      check = await verifySignIn(address, fromBase64(String(b?.message ?? "")), fromBase64(String(b?.signature ?? "")));
+    } catch {
+      check = { ok: false, reason: "Could not read the signature" };
+    }
+    if (!check.ok) throw new HttpError(401, check.reason ?? "Sign-in failed");
+    res = json({ verified: true, address, ...(await seeker(env, address)) });
   } else if (url.pathname === "/v1/swap" && req.method === "POST") {
     const body = await req.json().catch(() => null);
     const max = Math.min(10, Math.max(0.5, Number((body as any)?.max ?? maxDev)));

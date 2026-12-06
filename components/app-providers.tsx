@@ -3,9 +3,11 @@ import { PropsWithChildren } from 'react'
 import { NetworkProvider } from '@/features/network/network-provider'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { useNetwork } from '@/features/network/use-network'
+import { API_URL } from '@/constants/app-config'
 
 // Shown by the wallet when Litmus asks to connect or sign.
-const identity = { name: 'Litmus', uri: 'https://github.com/pswapnajit/litmus' }
+// Its host is the Sign In With Solana domain, so the wallet sees one consistent origin.
+const identity = { name: 'Litmus', uri: API_URL }
 const queryClient = new QueryClient()
 export function AppProviders({ children }: PropsWithChildren) {
   return (
