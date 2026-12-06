@@ -4,7 +4,8 @@ import { NetworkProvider } from '@/features/network/network-provider'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { useNetwork } from '@/features/network/use-network'
 
-const identity = { name: 'Litmus' }
+// Shown by the wallet when Litmus asks to connect or sign.
+const identity = { name: 'Litmus', uri: 'https://github.com/pswapnajit/litmus' }
 const queryClient = new QueryClient()
 export function AppProviders({ children }: PropsWithChildren) {
   return (

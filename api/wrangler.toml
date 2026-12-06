@@ -1,0 +1,8 @@
+name = "litmus-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+COINGECKO_PLAN = "demo"   # demo | pro
+MAX_DEVIATION_PCT = "3"   # default price-guard limit for a buy
+# Secrets (wrangler secret put): COINGECKO_API_KEY, HELIUS_API_KEY

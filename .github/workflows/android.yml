@@ -1,0 +1,61 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck and lint
+        run: npx tsc --noEmit && npx expo lint
+
+      - name: API tests
+        working-directory: api
+        run: node --test --experimental-transform-types --no-warnings test/*.test.ts
+
+      - name: Prebuild Android project
+        run: npx expo prebuild -p android --no-install
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk litmus.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: litmus-apk
+          path: litmus.apk
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: litmus.apk
+          body: Install litmus.apk on an Android phone or emulator with a Mobile Wallet Adapter wallet (Phantom, Solflare, Backpack, Seed Vault on Seeker).
