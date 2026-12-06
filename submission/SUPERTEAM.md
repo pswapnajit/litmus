@@ -8,7 +8,7 @@
 
 **APK:** https://github.com/pswapnajit/litmus/releases/latest (file `litmus.apk`)
 
-**Demo video:** VIDEO_URL
+**Demo video:** https://youtu.be/7_jQMBcB-6Y
 
 **X handle:** @DanteXPhoenix
 

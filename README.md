@@ -8,7 +8,7 @@ Litmus is an Android app for Solana phones (Seeker and any Android with a Mobile
 
 Tokens reach you on a phone: a QR on a poster or a friend's screen, a link in a group chat, an address you just copied. Litmus checks the token at that moment, before you buy.
 
-**Download the APK:** [latest release](https://github.com/pswapnajit/litmus/releases/latest)
+**Download the APK:** [latest release](https://github.com/pswapnajit/litmus/releases/latest) · **Demo video:** [2 minutes on YouTube](https://youtu.be/7_jQMBcB-6Y)
 
 | Scan or search | A copycat | The real one | The price guard | Sign in |
 | --- | --- | --- | --- | --- |
