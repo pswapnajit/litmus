@@ -295,7 +295,7 @@ function QuoteCard({ q, symbol }: { q: Quote; symbol: string }) {
       <Row k="Gap vs CoinGecko" v={`${pct(-q.deviationPct)} (limit −${q.maxDeviationPct}%)`} color={color} />
       {q.ok ? <Row k="Onchain minimum" v={`${amount(q.minOutTokens)} ${symbol} · ${usd(q.minOutUsd)}`} /> : null}
       <Row k="Route" v={q.route.join(' → ') || 'Jupiter'} />
-      <Text style={[s.quoteReason, { color }]}>{q.ok ? `Guard passed. ${q.reason}` : q.reason}</Text>
+      <Text style={[s.quoteReason, { color }]}>{q.ok ? `Guard passed. You get at least ${amount(q.minOutTokens)} ${symbol}, or the trade fails onchain.` : q.reason}</Text>
     </View>
   )
 }
