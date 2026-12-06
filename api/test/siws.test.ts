@@ -45,3 +45,12 @@ test("a real wallet signature passes; tampering, other wallets and old messages 
   assert.equal((await verifySignIn(b.address, m, sig, now)).reason, "Signed for a different address");
   assert.equal((await verifySignIn(a.address, m, sig, now + 60 * 60_000)).reason, "Sign-in expired");
 });
+
+test("accepts a message and signature passed as base64 text bytes", async () => {
+  const a = await wallet();
+  const now = Date.now();
+  const m = msg(a.address, new Date(now).toISOString());
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, a.kp.privateKey, m));
+  const asText = (b: Uint8Array) => new TextEncoder().encode(Buffer.from(b).toString("base64"));
+  assert.deepEqual(await verifySignIn(a.address, asText(m), asText(sig), now), { ok: true });
+});

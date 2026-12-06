@@ -41,7 +41,22 @@ export interface SignInCheck {
 }
 
 // Parses the SIWS message the wallet built and signed (CAIP-122 text format).
-export async function verifySignIn(address: string, message: Uint8Array, signature: Uint8Array, now = Date.now()): Promise<SignInCheck> {
+// Some MWA client libraries hand back the wallet's base64 strings as their ASCII bytes; undo that.
+function unwrapBase64(b: Uint8Array, rawLength?: number): Uint8Array {
+  if (rawLength && b.length === rawLength) return b;
+  const t = new TextDecoder().decode(b);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return b;
+  try {
+    return fromBase64(t);
+  } catch {
+    return b;
+  }
+}
+
+export async function verifySignIn(address: string, rawMessage: Uint8Array, rawSignature: Uint8Array, now = Date.now()): Promise<SignInCheck> {
+  let message = rawMessage;
+  if (!new TextDecoder().decode(message).includes(" wants you to sign in")) message = unwrapBase64(message);
+  const signature = unwrapBase64(rawSignature, 64);
   const text = new TextDecoder().decode(message);
   const lines = text.split("\n");
   if (!/ wants you to sign in with your Solana account:$/.test(lines[0] ?? "")) return { ok: false, reason: "Not a sign-in message" };
