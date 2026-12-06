@@ -10,6 +10,10 @@ Tokens reach you on a phone: a QR on a poster or a friend's screen, a link in a 
 
 **Download the APK:** [latest release](https://github.com/pswapnajit/litmus/releases/latest)
 
+| Scan or search | A copycat | The real one | The price guard | Sign in |
+| --- | --- | --- | --- | --- |
+| ![Home](docs/home.png) | ![Copycat SKR: high risk](docs/copycat.png) | ![Real SKR: be careful](docs/real.png) | ![Guarded quote](docs/guard.png) | ![Sign In With Solana](docs/sign-in.png) |
+
 ## What it checks
 
 Each check is one sentence a non-expert can act on. Tap a check to see the CoinGecko field it came from.
@@ -58,10 +62,12 @@ Every screen that shows CoinGecko data says so and links to CoinGecko.
 
 ## How Solana is used
 
-- **Mobile Wallet Adapter** (`@wallet-ui/react-native-web3js`, from the official template): connect, then `signAndSendTransactions` for the swap. Works with Seed Vault on Seeker, Phantom, Solflare, Backpack and any MWA wallet.
+- **Mobile Wallet Adapter** (`@wallet-ui/react-native-web3js`, from the official template). Works with Seed Vault on Seeker, Phantom, Solflare, Backpack and any MWA wallet.
+  - **Connect is Sign In With Solana:** one wallet prompt connects and signs a free message. The Litmus API checks the Ed25519 signature (`POST /v1/verify`) before it shows the SEEKER badge, so the badge can't be claimed by pasting someone else's address.
+  - **Buy is `signAndSendTransactions`** for the guarded swap.
 - **Jupiter** builds the swap (SOL in, token out, `wrapAndUnwrapSol`, onchain `otherAmountThreshold` set by the guard).
 - **`simulateTransaction`** runs on the exact swap before signing; confirmation is polled with `getSignatureStatuses`.
-- **Seeker Genesis Token:** the wallet chip shows a SEEKER badge when the connected wallet holds the SGT (a Token-2022 NFT whose group is `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`).
+- **Seeker Genesis Token:** after sign-in, the wallet chip shows a SEEKER badge when the wallet holds the SGT (a Token-2022 NFT whose group is `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`).
 - Litmus runs on mainnet, because Jupiter routes and CoinGecko prices are mainnet.
 
 ## No keys in the app
@@ -99,7 +105,7 @@ Then set `API_URL` in `constants/app-config.ts` to your Worker.
 
 ## Testing on an emulator
 
-Install the official Mobile Wallet Adapter test wallet (`fakewallet-v1-debug.apk` from [solana-mobile/mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)) and `litmus.apk`. The camera scan works with the emulator's virtual scene or a webcam. Paste or search also works.
+Install the official Mobile Wallet Adapter test wallet (`fakewallet-v1-debug.apk` from [solana-mobile/mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)) and `litmus.apk`. The camera scan works with the emulator's virtual scene or a webcam. Paste or search also works. The test wallet signs in, but it holds no SOL, so a buy stops at the simulation step with "This wallet has no SOL yet. Nothing was sent." Use a funded wallet to complete a buy.
 
 ## License
 

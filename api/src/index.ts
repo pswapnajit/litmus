@@ -176,7 +176,7 @@ async function swap(env: Env, body: any, maxDev: number) {
     const v = sim?.result?.value;
     const err = v?.err ? JSON.stringify(v.err) : sim?.error?.message ?? null;
     const text = `${err} ${(v?.logs ?? []).join(" ")}`;
-    const plain = !err ? null : /AccountNotFound/.test(text) ? "This wallet has no SOL yet" : /InsufficientFunds|insufficient lamports|"Custom":1\b/.test(text) ? "Not enough SOL in this wallet" : err;
+    const plain = !err ? null : /AccountNotFound|InvalidAccountForFee/.test(text) ? "This wallet has no SOL yet" : /InsufficientFunds|insufficient lamports|"Custom":1\b/.test(text) ? "Not enough SOL in this wallet" : err;
     simulation = { ok: !!v && !v.err, error: plain, units: v?.unitsConsumed ?? null };
   } catch (e) {
     simulation = { ok: false, error: String(e), units: null };
